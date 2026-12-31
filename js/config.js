@@ -5,28 +5,23 @@
 const SITE_CONFIG = {
   campaign: {
     active: true,
-    label: "CURRENT CAMPAIGN",
-    title: "新規入会キャンペーン",
-    startDate: "2026-10-02",
-    endDate: "2026-12-27",
-    period: "2026年10月2日（金）〜12月27日（日）まで",
-    images: [
-      {
-        src: "assets/images/campaign-2026-autumn-main.webp",
-        alt: "AttivoGYM東根店 新規入会キャンペーンメインビジュアル"
-      },
-      {
-        src: "assets/images/campaign-2026-autumn-details.webp",
-        alt: "AttivoGYM東根店 店舗設備とサービス案内ビジュアル"
-      }
-    ],
+    previewDate: "2027-01-01",
+    startDate: "2027-01-04",
+    endDate: "2027-03-31",
+    period: "2027年1月4日〜3月31日",
+    gift: {
+      endDate: "2027-01-31",
+      distributed: false, // 福袋の配布が終了したら true に変更
+      title: "1月の新規入会、先着20名様に福袋プレゼント！",
+      note: "なくなり次第終了"
+    },
     benefits: [
-      { label: "初年度年会費", before: "5,500円", after: "無料" },
+      { label: "初年度年会費", before: "", after: "5,500円" },
       { label: "事務手数料", before: "6,600円", after: "無料" },
       { label: "水素マッサージチェア", before: "", after: "2か月無料" },
       { label: "水素チューブ", before: "1,980円", after: "無料" }
     ],
-    highlight: "20,460円",
+    highlight: "14,960円",
     note: "見学・体験も受付中です。詳しくは店舗または各サービスページをご確認ください。"
   },
   services: [

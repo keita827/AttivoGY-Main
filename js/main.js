@@ -2,31 +2,48 @@
   "use strict";
   const esc = (value) => String(value).replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
   const campaign = SITE_CONFIG.campaign;
-  const now = new Date();
-  const start = new Date(`${campaign.startDate}T00:00:00+09:00`);
-  const end = new Date(`${campaign.endDate}T23:59:59+09:00`);
-  const campaignVisible = campaign.active && now >= start && now <= end;
   const campaignRoot = document.querySelector("#campaign-content");
-  const campaignHeading = document.querySelector("#campaign-heading");
-  const campaignLabel = campaignHeading?.previousElementSibling;
-  if (campaignHeading) campaignHeading.textContent = campaign.title;
-  if (campaignLabel) campaignLabel.textContent = `01 / ${campaign.label}`;
-
-  if (campaignVisible) {
-    campaignRoot.innerHTML = `<article class="campaign-card">
-      <p class="campaign-card__period">${esc(campaign.period)}</p>
-      <div class="campaign-visuals">${campaign.images.map((image, index) => `<img src="${esc(image.src)}" alt="${esc(image.alt)}" width="2000" height="1413" ${index ? 'loading="lazy"' : ''}>`).join("")}</div>
-      <div class="campaign-details">
-        <div class="campaign-details__heading"><p>CAMPAIGN BENEFITS</p><h4>今だけの入会特典</h4></div>
-        <div class="benefit-grid">${campaign.benefits.map(item => `<div class="benefit"><p>${esc(item.label)}</p>${item.before ? `<small>${esc(item.before)}</small><span aria-hidden="true">→</span>` : ""}<strong>${esc(item.after)}</strong></div>`).join("")}</div>
-        <div class="discount"><p>最大</p><strong>${esc(campaign.highlight)}</strong><span>無料</span></div>
-        <p class="campaign-card__message">${esc(campaign.note)}</p>
-      </div>
-    </article>`;
-  } else {
-    campaignRoot.innerHTML = `<div class="campaign-empty"><p>CURRENT CAMPAIGN</p><h3>現在ご案内中のキャンペーンはありません。</h3><p>次回のお知らせをお待ちください。</p></div>`;
-    document.querySelector(".hero__campaign")?.remove();
+  const link = document.querySelector(".hero__campaign");
+  const jst = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit"
+  });
+  let timer;
+  function renderCampaign() {
+    const day = jst.format(new Date());
+    const visible = campaign.active && day >= campaign.previewDate && day <= campaign.endDate;
+    link.hidden = !visible;
+    if (visible) {
+      const preview = day < campaign.startDate;
+      const gift = campaign.gift;
+      const showGift = day <= gift.endDate;
+      const offerGift = showGift && !gift.distributed;
+      const status = preview ? "1月4日開始予定" : "開催中";
+      link.innerHTML = `<span>${preview ? "予告" : "NOW"}</span> ${offerGift ? "新春福袋・入会特典" : "新規入会特典"} ${status} <b aria-hidden="true">↓</b>`;
+      campaignRoot.innerHTML = `<div class="campaign-card">
+        ${showGift ? `<article class="campaign-details">
+          <div class="campaign-details__heading"><p>新春の福袋特典</p><h3>${gift.distributed ? "福袋の配布は終了しました" : esc(gift.title)}</h3>
+          ${offerGift ? `<div>${status} · ${esc(gift.note)}</div>` : ""}</div>
+        </article>` : ""}
+        <article class="campaign-details">
+          <p class="campaign-card__period">${esc(campaign.period)} · ${status}</p>
+          <div class="campaign-details__heading"><h3>新規入会の通常特典</h3></div>
+          <div class="benefit-grid">${campaign.benefits.map(item => `<div class="benefit"><p>${esc(item.label)}</p>${item.before ? `<small>${esc(item.before)}</small><span aria-hidden="true">→</span>` : ""}<strong>${esc(item.after)}</strong></div>`).join("")}</div>
+          <div class="discount"><p>最大</p><strong>${esc(campaign.highlight)}</strong><span>分無料</span></div>
+          <p class="campaign-card__message">${esc(campaign.note)}</p>
+        </article></div>`;
+    } else {
+      link.textContent = "";
+      campaignRoot.innerHTML = '<div class="campaign-empty"><h3>現在ご案内中のキャンペーンはありません。</h3><p>次回のお知らせをお待ちください。</p></div>';
+    }
+    clearTimeout(timer);
+    const midnight = Date.parse(day + "T00:00:00+09:00") + 86400000;
+    timer = setTimeout(renderCampaign, Math.max(0, midnight - Date.now()));
   }
+  renderCampaign();
+  window.addEventListener("pageshow", renderCampaign);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) renderCampaign();
+  });
 
   document.querySelector("#service-grid").innerHTML = SITE_CONFIG.services.map(service => `<a class="service-card" href="${esc(service.url)}">
     <span class="service-card__number">${esc(service.number)}</span><p>${esc(service.english)}</p><h3>${esc(service.title)}</h3><div class="service-card__line"></div><p class="service-card__description">${esc(service.description)}</p><span class="service-card__cta">詳しく見る <b>↗</b></span>

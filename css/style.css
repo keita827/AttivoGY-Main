@@ -46,7 +46,7 @@ a{color:inherit}
 .campaign-details{overflow:hidden;background:#fff;border:1px solid #dfe4ea;box-shadow:0 20px 60px rgba(11,24,41,.1)}
 .campaign-details__heading{padding:24px}
 .campaign-details__heading p{margin:0;color:var(--orange);font-size:12px;font-weight:800;letter-spacing:.18em}
-.campaign-details__heading h4{margin:5px 0 0;font-size:clamp(23px,6vw,34px);line-height:1.35}
+.campaign-details__heading h3{margin:5px 0 0;font-size:clamp(23px,6vw,34px);line-height:1.35}
 .benefit-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#dfe4ea}
 .benefit{min-height:112px;padding:20px 22px;background:#fff}
 .benefit p,.benefit small,.benefit strong{margin:0}
@@ -117,3 +117,5 @@ a{color:inherit}
 }
 
 
+
+.hero__campaign[hidden]{display:none}
